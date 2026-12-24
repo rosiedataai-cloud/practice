@@ -79,7 +79,7 @@ visited[0] = True
 while stack:
     cur = stack.pop()
     ans.append(cur)                                  # ← 꺼낸 순서대로 기록
-    for nxt in range(N):                 # ← 큰 번호부터 넣기
+    for nxt in range(N-1, -1, -1):                 # ← 큰 번호부터 넣기
         if adj[cur][nxt] == 1 and not visited[nxt]:
             visited[nxt] = True
             stack.append(nxt)
