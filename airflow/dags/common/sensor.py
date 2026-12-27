@@ -54,4 +54,31 @@ def load_rows(rows):
         f = float(row["temperature_f"])
         hook.run(sql, parameters=(row["sensor_id"], row["timestamp"], c, f, c, f))
     print(f"load 처리 완료 : {len(rows)}건 처리")
+
+# 06 타이핑용 코드 추가
+
+from pathlib import Path
+import json
+import pandas as pd
+
+DATA_DIR = Path("/opt/airflow/data")
+COLS     = ["sensor_id", "timestamp", "temperature_c", "temperature_f"]
+
+def save_json(rows, context):
+    path = DATA_DIR / context["dag"].dag_id / context["run_id"] / "sensor.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(rows, indent=2), encoding="utf-8")
+    return str(path)
+
+def json_to_csv(json_path):
+    json_path = Path(json_path)
+    rows = json.loads(json_path.read_text(encoding="utf-8"))
+    rows = transform_rows(rows)
+    csv_path = json_path.with_suffix(".csv")
+    pd.DataFrame(rows, columns=COLS).to_csv(csv_path, index=False)
+    return str(csv_path)
+
+def load_csv(csv_path):
+    rows = pd.read_csv(Path(csv_path)).to_dict("records")
+    load_rows(rows)
     
